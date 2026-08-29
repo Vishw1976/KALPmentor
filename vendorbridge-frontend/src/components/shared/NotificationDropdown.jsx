@@ -23,7 +23,11 @@ export const NotificationDropdown = () => {
 
     const token = localStorage.getItem('vb_access_token');
     if (token) {
-      const socket = io('/', { auth: { token } });
+      const socketUrl =
+        import.meta.env.VITE_SOCKET_URL ||
+        (import.meta.env.PROD ? 'https://kalpmentor.onrender.com' : '/');
+
+      const socket = io(socketUrl, { auth: { token } });
 
       socket.on('notification:new', (notif) => {
         setNotifications((prev) => [notif, ...prev]);

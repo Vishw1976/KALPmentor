@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? 'https://kalpmentor.onrender.com/api/v1' : '/api/v1');
+
 const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: BASE_URL,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -28,12 +32,13 @@ api.interceptors.response.use(
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
-      !originalRequest.url.includes('/auth/login') &&
-      !originalRequest.url.includes('/auth/refresh-token')
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/refresh-token')
     ) {
       originalRequest._retry = true;
       try {
-        const res = await axios.post('/api/v1/auth/refresh-token', {}, { withCredentials: true });
+        const refreshEndpoint = `${BASE_URL}/auth/refresh-token`;
+        const res = await axios.post(refreshEndpoint, {}, { withCredentials: true });
         if (res.data?.data?.accessToken) {
           localStorage.setItem('vb_access_token', res.data.data.accessToken);
           originalRequest.headers.Authorization = `Bearer ${res.data.data.accessToken}`;
